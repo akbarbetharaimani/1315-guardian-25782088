@@ -1,0 +1,18 @@
+npm_xyz: "088"
+syslog_server: 192.168.100.10
+
+guardian:
+  poll_interval: 15
+  max_heal_attempts: 3
+
+router_policy:
+  loopback:
+    name: Loopback88
+    ip: 10.88.88.1
+    mask: 255.255.255.255
+    description: PROTECTED_BY_GUARDIAN_088
+
+switch_policy:
+  critical_vlan:
+    id: 588
+    name: GUARDIAN_088

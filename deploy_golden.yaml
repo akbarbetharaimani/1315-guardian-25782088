@@ -1,0 +1,75 @@
+---
+- name: Golden State - Router
+  hosts: routers
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+  vars:
+    expected_hostname: "{{ inventory_hostname | regex_replace('-' ~ npm_xyz ~ '$', '') }}-{{ npm_xyz }}"
+  tasks:
+    - name: GS-01 hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ expected_hostname }}"
+      notify: write memory
+
+    - name: GS-02 syslog host
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: write memory
+
+    - name: GS-03 loopback up and described
+      cisco.ios.ios_interfaces:
+        config:
+          - name: "{{ router_policy.loopback.name }}"
+            description: "{{ router_policy.loopback.description }}"
+            enabled: true
+        state: merged
+      notify: write memory
+
+    - name: GS-03 loopback IP address
+      cisco.ios.ios_config:
+        parents: "interface {{ router_policy.loopback.name }}"
+        lines:
+          - "ip address {{ router_policy.loopback.ip }} {{ router_policy.loopback.mask }}"
+      notify: write memory
+
+  handlers:
+    - name: write memory
+      cisco.ios.ios_command:
+        commands:
+          - write memory
+
+- name: Golden State - Switches
+  hosts: switches
+  gather_facts: false
+  vars_files:
+    - desired_state.yaml
+  vars:
+    expected_hostname: "{{ inventory_hostname | regex_replace('-' ~ npm_xyz ~ '$', '') }}-{{ npm_xyz }}"
+  tasks:
+    - name: GS-01 hostname
+      cisco.ios.ios_config:
+        lines:
+          - "hostname {{ expected_hostname }}"
+      notify: write memory
+
+    - name: GS-02 syslog host
+      cisco.ios.ios_config:
+        lines:
+          - "logging host {{ syslog_server }}"
+      notify: write memory
+
+    - name: GS-04 critical VLAN
+      cisco.ios.ios_config:
+        parents: "vlan {{ switch_policy.critical_vlan.id }}"
+        lines:
+          - "name {{ switch_policy.critical_vlan.name }}"
+      notify: write memory
+
+  handlers:
+    - name: write memory
+      cisco.ios.ios_command:
+        commands:
+          - write memory
