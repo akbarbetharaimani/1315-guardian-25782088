@@ -1,0 +1,31 @@
+all:
+  vars:
+    ansible_connection: ansible.netcommon.network_cli    
+    ansible_network_os: cisco.ios.ios
+    ansible_user: akbar
+    ansible_password: 12345
+    ansible_become: yes
+    ansible_become_method: enable
+    ansible_become_password: python
+    ansible_connect_timeout: 60
+    ansible_command_timeout: 60
+    ansible_network_cli_retries: 5
+  children:
+    routers:
+      hosts:
+        R1-088:
+          ansible_host: 192.168.100.11
+    switches:
+      hosts:
+        S1-088:
+          ansible_host: 192.168.100.12
+        S2-088:
+          ansible_host: 192.168.100.13
+        S3-088: 
+          ansible_host: 192.168.100.14
+        S4-088: 
+          ansible_host: 192.168.100.15
+        S5-088: 
+          ansible_host: 192.168.100.16 
+        CORE-088: 
+          ansible_host: 192.168.100.17
